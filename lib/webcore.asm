@@ -1,93 +1,71 @@
-; lib/webcore.asm - WebX standard web library
-;
-; Copyright (c) 2026, Samy Alderson
-; Forked from KDX by Yug Merabtene (https://github.com/yugmerabtene/KDX)
-
 section .text
-align 16
+global _start
 
-; WebX standard library functions
-;
-; println
-;
-; Prints the string pointed to by the rsi register, followed by a newline.
-; The rsi register must be loaded with the address of the string before calling.
-; 
-; Parameters:
-;   rsi - address of the string to print
-; 
-; Returns:
-;   None
-;
-println:
-    ; Load the address of the string to print into rsi
-    mov rsi, rsi
-    
-    ; Call the C printf function with the string as an argument
-    ; We don't actually call a C function here, but this is what we want to do
-    ; in Phase 2 (frontend generation).
-    ; For now, we just print the string directly.
-    mov rdi, rsi
-    call printf
-    
-    ; Print a newline
-    mov rdi, newline
-    call printf
-    
-    ; Return
-    ret
-
-; newline
-;
-; Prints a newline character.
-; 
-; Parameters:
-;   None
-; 
-; Returns:
-;   None
-;
-newline:
-    ; Load the address of the newline string into rsi
-    mov rsi, newline_str
-    
-    ; Call the C printf function with the string as an argument
-    ; We don't actually call a C function here, but this is what we want to do
-    ; in Phase 2 (frontend generation).
-    ; For now, we just print the string directly.
-    mov rdi, rsi
-    call printf
-    
-    ; Return
-    ret
-
-newline_str:
-    db ' ', 10, 0
-
-; exit
-;
-; Exits the program with the given status code.
-; 
-; Parameters:
-;   rdi - status code to return
-; 
-; Returns:
-;   None
-;
-exit:
-    ; Call the C exit function with the status code
-    ; We don't actually call a C function here, but this is what we want to do
-    ; in Phase 2 (frontend generation).
-    ; For now, we just return the status code directly.
-    mov rdi, rdi
-    call exit
-    
-    ; This line should never be reached
-    hlt
+extern __libc_start_main
+extern puts
 
 section .data
-align 16
+    webcore_message db 'WebX standard web library', 0
+    success_message db 'WebX compilation successful', 0
 
-newline db '`, 10, 0
-printf db 'printf', 0
-exit db 'exit', 0
+_start:
+    ; Create a new stack frame
+    push rbp
+    mov rbp, rsp
+
+    ; Call the C runtime entry point
+    call __libc_start_main
+    jmp .exit
+
+exit:
+    ; Exit the program with status 0
+    mov rax, 60
+    xor rdi, rdi
+    syscall
+
+    ; Exit the program
+    jmp .end
+
+.end:
+    ; Deallocate the stack frame
+    mov rsp, rbp
+    pop rbp
+    ret
+
+section .data
+    ; Define a function to print a message
+    print_message:
+        ; Take a message as an argument
+        mov rdi, rsi
+        call puts
+        ret
+
+section .data
+    ; Define a function to print a string
+    print_string:
+        ; Take a string as an argument
+        mov rdi, rsi
+        call puts
+        ret
+
+section .text
+    ; Define the webcore_init function
+    webcore_init:
+        ; Print a message indicating successful initialization
+        mov rsi, success_message
+        call print_message
+        ret
+
+    ; Define the webcore_shutdown function
+    webcore_shutdown:
+        ; Print a message indicating successful shutdown
+        mov rsi, success_message
+        call print_message
+        ret
+
+    ; Define the webcore_main function
+    webcore_main:
+        ; Print a message indicating successful main function invocation
+        mov rsi, webcore_message
+        call print_message
+        ret
