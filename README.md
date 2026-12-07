@@ -59,4 +59,4 @@ quick_tests/   Test scripts
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+GPLv3 (inherited from KDX)
